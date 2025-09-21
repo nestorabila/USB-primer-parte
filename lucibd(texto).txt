@@ -1,0 +1,212 @@
+
+create table rol(
+ idrol serial not null,
+	 nombre varchar(30) not null,
+	 primary key(idrol)
+ );
+
+insert into rol values(1,'Administrador');
+insert into rol values(2,'Cliente');
+insert into rol values(3,'Responsable_ventas');
+insert into rol values(4,'Produccion');
+insert into rol values(5,'Proveedor');
+
+ create table persona(
+ idpersona serial not null,
+	 cedula varchar(15),
+	 nombre varchar(40) not null,
+	 ap_paterno varchar(40) not null,
+	 ap_materno varchar(30),
+	 direccion varchar(255),
+	 telefono varchar(20),
+	 fotografia varchar(255),
+	 fecha date not null,
+	 hora time not null,
+	 correo varchar(200),
+	 genero char(1) not null,
+	 estado integer default 1 not null,
+	 idrol integer not null,
+	  primary key(idpersona),
+	 foreign key (idrol) references  rol (idrol)
+ );
+insert into persona values (20,13198378, 'Norma', 'Maizares', '','mi casa',67538383,'','22/4/2025', '10:30'
+							 ,'norma@gmail.com','F', 1,1 );
+ create table credencial(
+ usuario varchar(30) not null,
+	 contrasena varchar(200) not null,
+	  primary key(usuario),
+	 idpersona integer unique not null,
+	  foreign key (idpersona) references persona (idpersona)
+ );
+ insert into credencial values ('admin', '$2b$10$DtaaRr9vkhJdcunHYOjCLupCi5./Ajq5w.wYc7NfLOM0hklFm055S',20);
+select*from credencial;
+ 
+create table departamento(
+iddep integer not null,
+	nombre varchar(20),
+	primary key(iddep)
+);
+
+create table cuidad(
+idciudad integer not null,
+	nombre varchar(20),
+	primary key(idciudad),
+	iddep integer not null,
+	foreign key (iddep) references departamento (iddep)
+);
+create table negocio(
+	  idnegocio serial not null,
+	  nit varchar(40),
+	  razon_social varchar(50) not null,
+	  direccion varchar(255) not null,
+	  telefono varchar(20),
+	  persona_registrado varchar(50) not null,
+	  fecha date not null,
+	  hora time not null,
+	  idpersona integer not null,
+	  idciudad integer not null,
+	  foreign key (idpersona) references persona (idpersona),
+	  foreign key (idciudad) references cuidad (idciudad),
+      primary key(idnegocio)
+  );
+  
+  create table proveedor(
+  idproveedor serial not null,
+	  razon_social varchar(50) not null,
+	  direccion varchar(40) not null,
+	  fecha date not null,
+	  hora time not null,
+          nit varchar(40),
+	  telefono varchar(20),
+	  estado integer default 1 not null,
+	  primary key(idproveedor),
+	  idpersona integer unique not null,
+	  idciudad integer not null,
+	  foreign key (idpersona) references persona (idpersona),
+	  foreign key (idciudad) references cuidad (idciudad)
+  );
+  drop table categoria;
+create table categoria(
+  idcategoria serial not null,
+	  nombre varchar(50) not null,
+	  descripcion varchar(255),
+	  fecha date not null,
+	  hora time not null,
+	  estado integer not null,
+	  primary key(idcategoria)
+  );
+  
+  create table producto(
+   idproducto serial not null,
+        nombre varchar(40) not null,
+	descripcion varchar(80),
+        fecha date not null,
+	hora time not null,
+        idcategoria integer not null,
+         primary key(idproducto),
+         foreign key (idcategoria) references categoria(idcategoria)
+);
+  create table empaque(
+  idempaque integer not null,
+	  nombre varchar(20) not null,
+	  primary key(idempaque)
+  );
+insert into empaque values (1, 'Paquete');
+insert into empaque values (2, 'Caja');
+insert into empaque values (3, 'Bolsa');
+insert into empaque values (4, 'Sobre');
+insert into empaque values (5, 'Unidad');
+
+drop table compra;
+create table compra(
+  idcompra serial not null,
+	  fecha date not null,
+	  hora time not null,
+	  idproveedor integer not null,
+	  primary key(idcompra),
+	  foreign key(idproveedor) references proveedor(idproveedor)
+  );
+  drop table detalle_compra;
+ create table detalle_compra(
+  iddetalle_compra serial not null,
+	  precio_u float not null,
+	  precio_t float not null,
+	  cantidad_u integer not null,
+	  cantidad_e integer not null,
+	  cantidad_t integer not null,
+	  observacion varchar(80),
+	  idproducto integer not null,
+	  idempaque integer not null,
+	  idcompra integer not null,
+	  primary key(iddetalle_compra),
+	  foreign key(idproducto) references producto(idproducto),
+	  foreign key(idcompra) references compra (idcompra),
+	  foreign key(idempaque) references empaque (idempaque)
+  );
+create table catalogo(
+  idcatalogo serial not null,
+      nombre varchar(40) not null,
+      descripcion varchar(80),
+      fotografia varchar(255),
+      fecha date not null,
+	  hora time not null,
+	  destacado integer default 0 not null,
+	  precio integer not null,
+	  estado integer default 1 not null,
+	  primary key(idcatalogo),
+	idcategoria integer not null,
+	 foreign key(idcategoria) references categoria(idcategoria)
+  );
+
+select*from detalle_pedido;
+  drop table pedido;
+  create table pedido(
+  idpedido serial not null,
+	  fecha date not null,
+	  fecha_entrega date,
+	  hora time not null,
+	  persona_registrado varchar(50) not null,
+	  estado integer default 1 not null,
+	  idnegocio integer not null,
+	  primary key(idpedido),
+	  foreign key(idnegocio) references negocio(idnegocio)
+  );
+  
+drop table detalle_pedido;
+  create table detalle_pedido(
+  iddetalle_pedido serial not null,
+	  cantidad integer not null,
+	  precio_subtotal integer not null,
+          estado integer default 0 not null,
+	  idcatalogo integer not null,
+	  idpedido integer not null,
+	  primary key(iddetalle_pedido),
+	  foreign key(idcatalogo) references catalogo(idcatalogo),
+	  foreign key(idpedido) references pedido(idpedido)
+  );
+  
+  create table factura(
+  idfactura serial not null,
+	  fecha date not null,
+	  codautorizacion integer not null,
+	  metodo integer not null,
+	  persona_facturado varchar(50) not null,
+	  estado integer default 1 not null,
+	  idpedido integer unique not null,
+	  primary key(idfactura),
+	  foreign key(idpedido) references pedido(idpedido)
+  );
+  drop table factura;
+
+
+create table sistema(
+  idsistema integer not null,
+    direccion varchar(100) not null,
+    nit varchar(40) not null,
+	telefono varchar(40) not null,
+	idciudad integer unique not null,
+	long decimal(10,8),
+	lat decimal(11,8),
+	foreign key (idciudad) references ciudad(idciudad),
+    primary key(idsistema)    
+ );   
